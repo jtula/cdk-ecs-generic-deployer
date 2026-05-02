@@ -1,62 +1,62 @@
 # Generic ECS CDK Deployer
 
-> Infraestructura CDK (TypeScript) para desplegar servicios ECS EC2 de forma **genérica, parametrizable y segura**.
+> CDK infrastructure (TypeScript) to deploy ECS EC2 services in a **generic, parameterizable, and secure** way.
 
-## Estructura del proyecto
+## Project Structure
 
-- `bin/deploy.ts`: Entrypoint principal. Carga la configuración del entorno y despliega el stack base.
-- `lib/deployment-config.ts`: Contrato tipado, validación y carga de configuración desde el contexto de CDK (`cdk.json`).
-- `lib/applytags.ts`: Aspect para aplicar tags globales a todos los recursos del stack.
-- `lib/ecs/dl-ecs-stack.ts`: Stack base (VPC, cluster ECS, AutoScalingGroup, ALB, listeners HTTPS, integración de servicios parametrizados).
-- `lib/ecs/services/ec2-alb-service.ts`: Construct reusable para desplegar servicios ECS EC2 detrás de un ALB, soportando EFS, DNS, listeners, secrets, parámetros SSM, etc.
+- `bin/deploy.ts`: Main entrypoint. Loads environment configuration and deploys the base stack.
+- `lib/deployment-config.ts`: Typed contract, validation, and configuration loading from CDK context (`cdk.json`).
+- `lib/applytags.ts`: Aspect to apply global tags to all stack resources.
+- `lib/ecs/dl-ecs-stack.ts`: Base stack (VPC, ECS cluster, AutoScalingGroup, ALB, HTTPS listeners, integration of parameterized services).
+- `lib/ecs/services/ec2-alb-service.ts`: Reusable construct to deploy ECS EC2 services behind an ALB, supporting EFS, DNS, listeners, secrets, SSM parameters, etc.
 
-## Configuración por entorno
+## Environment Configuration
 
-La configuración se define en `cdk.json` bajo el bloque `context`:
+Configuration is defined in `cdk.json` under the `context` block:
 
-- `context.environment`: entorno activo (`dev`, `qa`, `prod`, etc.).
-- `context.environments.<env>`: datos de infraestructura y servicios para cada entorno.
+- `context.environment`: active environment (`dev`, `qa`, `prod`, etc.).
+- `context.environments.<env>`: infrastructure and service data for each environment.
 
-**Ejemplo de cambio de entorno:**
+**Example: switching environment**
 
 ```bash
 cdk synth -c environment=prod
 ```
 
-**Notas importantes:**
+**Important notes:**
 
-- Es obligatorio definir todos los entornos bajo `context.environments`.
-- La validación de la configuración es estricta y falla si faltan campos requeridos.
+- All environments must be defined under `context.environments`.
+- Configuration validation is strict and will fail if required fields are missing.
 
-## Seguridad y buenas prácticas
+## Security and Best Practices
 
-- No se permiten credenciales en código.
-- Solo tráfico ALB → ECS capacity para puertos de aplicación (regla explícita en el stack).
-- EFS cifrado y con transit encryption habilitado por defecto.
-- TLS obligatorio en el listener HTTPS (certificado externo por ARN, configurable por entorno).
-- Tags globales aplicados a todos los recursos vía Aspect (`ApplyTags`).
+- No credentials allowed in code.
+- Only ALB → ECS capacity traffic is allowed for application ports (explicit rule in the stack).
+- EFS is encrypted and transit encryption is enabled by default.
+- TLS is mandatory on the HTTPS listener (external certificate by ARN, configurable per environment).
+- Global tags are applied to all resources via the `ApplyTags` Aspect.
 
-## Pruebas
+## Testing
 
-- Pruebas unitarias con Jest y CDK assertions (`test/`).
-- Ejemplo de test: validación de políticas IAM, recursos generados y configuración de servicios.
+- Unit tests with Jest and CDK assertions (`test/`).
+- Example tests: IAM policy validation, generated resources, and service configuration.
 
-## Comandos útiles
+## Useful Commands
 
-- `npm run build` — Compila TypeScript.
-- `npm run watch` — Observa cambios y recompila.
-- `npm run test` — Ejecuta pruebas unitarias.
-- `npm run cdk` — Acceso directo a la CLI de CDK (`npx cdk ...`).
-- `cdk synth` — Genera CloudFormation a partir del código.
-- `cdk diff` — Compara cambios contra el estado desplegado.
-- `cdk deploy -c environment=<env>` — Despliega el entorno elegido.
+- `npm run build` — Compiles TypeScript.
+- `npm run watch` — Watches for changes and recompiles.
+- `npm run test` — Runs unit tests.
+- `npm run cdk` — Shortcut to the CDK CLI (`npx cdk ...`).
+- `cdk synth` — Generates CloudFormation from code.
+- `cdk diff` — Compares changes against the deployed state.
+- `cdk deploy -c environment=<env>` — Deploys the selected environment.
 
-## Requisitos previos
+## Prerequisites
 
 - Node.js >= 18
-- AWS CLI configurado
-- Permisos para usar los recursos definidos (VPC existente, ACM, etc.)
+- AWS CLI configured
+- Permissions to use the defined resources (existing VPC, ACM, etc.)
 
 ---
 
-Este proyecto sigue buenas prácticas de infraestructura como código, validación estricta y separación de entornos. Para dudas o mejoras, revisa los tests y el código fuente.
+This project follows infrastructure-as-code best practices, strict validation, and environment separation. For questions or improvements, check the tests and source code.
