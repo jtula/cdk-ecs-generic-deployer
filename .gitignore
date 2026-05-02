@@ -1,0 +1,24 @@
+/src
+node_modules/
+# Salidas de compilación
+dist/
+out/
+build/
+
+# Lockfiles alternativos
+package-lock.json
+yarn.lock
+
+# Archivos temporales de CDK
+cdk.context.json
+
+# Archivos de sistema
+.DS_Store
+Thumbs.db
+
+# Archivos de entorno y sensibles
+.env
+
+# Salidas de pruebas
+coverage/
+test-results/
